@@ -45,9 +45,9 @@ jobs:
           const oldTiers = String.raw`  // High preserves the old Ultra resolution and reflection budget.
             preset('High',   1,    4020000, .64,   320,1,    2304,  1.,    1088,549, 924, 81,23.5,226,  1.37),
             preset('X-High', 1.067,5120000, .763,  384,1.14, 3072,  1.18,  1250,625,1082,102,31.0,282,  1.58),
-            preset('Ultra',  1.17, 6720000, .875,  512,1.28, 3840,  1.38,  1410,709,1235,126,37.5,336,  1.83)`.replace(/^            /gm,'')
+            preset('Ultra',  1.17, 6720000, .875,  512,1.28, 3840,  1.38,  1410,709,1235,126,37.5,336,  1.83)`.replace(/^          /gm,'')
           const newTiers = String.raw`  // High is the top mobile preset; avoid the desktop-only X-High/Ultra tiers.
-            preset('High',   1,    4020000, .64,   320,1,    2304,  1.,    1088,549, 924, 81,23.5,226,  1.37)`.replace(/^            /gm,'')
+            preset('High',   1,    4020000, .64,   320,1,    2304,  1.,    1088,549, 924, 81,23.5,226,  1.37)`.replace(/^          /gm,'')
           fidelity = replaceOnce(fidelity, oldTiers, newTiers, 'mobile quality tiers')
           await writeFile('src/fidelity.js', fidelity)
 
@@ -63,23 +63,23 @@ jobs:
             if(!mobile&&cores>=8&&(!maxTexture||maxTexture>=16384))return 3
             return 2
           }
-          function settings(){`.replace(/^            /gm,''), 'device capability detector')
+          function settings(){`.replace(/^          /gm,''), 'device capability detector')
           main = replaceOnce(main, String.raw`    this.prefs=settings()
-              this.pacer=new FramePacer()`.replace(/^              /gm,''), String.raw`    this.prefs=settings()
+              this.pacer=new FramePacer()`.replace(/^          /gm,''), String.raw`    this.prefs=settings()
               this.activeQuality=this.prefs.quality||0
-              this.pacer=new FramePacer()`.replace(/^              /gm,''), 'active graphics profile state')
+              this.pacer=new FramePacer()`.replace(/^          /gm,''), 'active graphics profile state')
           main = replaceOnce(main, String.raw`    const game=this.game=new Renderer(canvas,v=>report(.54*v,v<.49?'Loading the landscape':'Preparing the road'))
-              await Promise.all([game.prepare(this.prefs.quality,()=>{game.force=true;this.invalidate()}),this.trial.prepare(this.prefs.best,staging)])`.replace(/^              /gm,''), String.raw`    const game=this.game=new Renderer(canvas,v=>report(.54*v,v<.49?'Loading the landscape':'Preparing the road'))
+              await Promise.all([game.prepare(this.prefs.quality,()=>{game.force=true;this.invalidate()}),this.trial.prepare(this.prefs.best,staging)])`.replace(/^          /gm,''), String.raw`    const game=this.game=new Renderer(canvas,v=>report(.54*v,v<.49?'Loading the landscape':'Preparing the road'))
               this.activeQuality=this.prefs.quality===0?detectQuality(game.r?.getContext?.()):this.prefs.quality
-              await Promise.all([game.prepare(this.activeQuality,()=>{game.force=true;this.invalidate()}),this.trial.prepare(this.prefs.best,staging)])`.replace(/^              /gm,''), 'resolve profile before renderer preparation')
+              await Promise.all([game.prepare(this.activeQuality,()=>{game.force=true;this.invalidate()}),this.trial.prepare(this.prefs.best,staging)])`.replace(/^          /gm,''), 'resolve profile before renderer preparation')
           main = replaceOnce(main, String.raw`  quality(){
-              const g=this.game,q=this.prefs.quality`.replace(/^              /gm,''), String.raw`  quality(){
-              const g=this.game,q=this.activeQuality`.replace(/^              /gm,''), 'use resolved graphics tier')
+              const g=this.game,q=this.prefs.quality`.replace(/^          /gm,''), String.raw`  quality(){
+              const g=this.game,q=this.activeQuality`.replace(/^          /gm,''), 'use resolved graphics tier')
           main = replaceOnce(main, String.raw`    this.trial.show(s,p.rival)
-              this.audio.apply()`.replace(/^              /gm,''), String.raw`    this.trial.show(s,p.rival)
+              this.audio.apply()`.replace(/^          /gm,''), String.raw`    this.trial.show(s,p.rival)
               const selected=p.quality===0?detectQuality(g.r?.getContext?.()):p.quality
               if(selected!==this.activeQuality){this.activeQuality=selected;this.plan=null}
-              this.audio.apply()`.replace(/^              /gm,''), 'refresh auto-detection')
+              this.audio.apply()`.replace(/^          /gm,''), 'refresh auto-detection')
           await writeFile('src/main.js', main)
           console.log('Applied Auto Detect / Low / Medium / High graphics profiles.')
           NODE
