@@ -30,6 +30,61 @@ jobs:
           cache: npm
           cache-dependency-path: strada-source/package-lock.json
 
+      - name: Apply mobile graphics profiles
+        working-directory: strada-source
+        run: |
+          node --input-type=module <<'NODE'
+          import { readFile, writeFile } from 'node:fs/promises'
+          const replaceOnce = (source, before, after, label) => {
+            const count = source.split(before).length - 1
+            if (count !== 1) throw new Error(`Expected one match for ${label}; found ${count}`)
+            return source.replace(before, after)
+          }
+
+          let fidelity = await readFile('src/fidelity.js', 'utf8')
+          fidelity = replaceOnce(
+            fidelity,
+            "  // High preserves the old Ultra resolution and reflection budget.\n  preset('High',   1,    4020000, .64,   320,1,    2304,  1.,    1088,549, 924, 81,23.5,226,  1.37),\n  preset('X-High', 1.067,5120000, .763,  384,1.14, 3072,  1.18,  1250,625,1082,102,31.0,282,  1.58),\n  preset('Ultra',  1.17, 6720000, .875,  512,1.28, 3840,  1.38,  1410,709,1235,126,37.5,336,  1.83)",
+            "  // High is the top mobile preset; avoid the desktop-only X-High/Ultra tiers.\n  preset('High',   1,    4020000, .64,   320,1,    2304,  1.,    1088,549, 924, 81,23.5,226,  1.37)",
+            'mobile quality tiers'
+          )
+          await writeFile('src/fidelity.js', fidelity)
+
+          let main = await readFile('src/main.js', 'utf8')
+          main = replaceOnce(
+            main,
+            "function settings(){",
+            "function detectQuality(gl){\n  const cores=Math.max(1,Number(navigator.hardwareConcurrency)||4)\n  const memory=Number(navigator.deviceMemory)||0\n  const maxTexture=gl?gl.getParameter(gl.MAX_TEXTURE_SIZE):0\n  const mobile=matchMedia('(pointer:coarse)').matches\n  // Prefer conservative tiers when browser hardware hints are missing.\n  if(memory>0&&memory<=3||cores<=4||maxTexture>0&&maxTexture<8192)return 1\n  if(memory>=8&&cores>=8&&(!maxTexture||maxTexture>=16384))return 3\n  if(!mobile&&cores>=8&&(!maxTexture||maxTexture>=16384))return 3\n  return 2\n}\nfunction settings(){",
+            'device capability detector'
+          )
+          main = replaceOnce(
+            main,
+            "    this.prefs=settings()\n    this.pacer=new FramePacer()",
+            "    this.prefs=settings()\n    this.activeQuality=this.prefs.quality||0\n    this.pacer=new FramePacer()",
+            'active graphics profile state'
+          )
+          main = replaceOnce(
+            main,
+            "    const game=this.game=new Renderer(canvas,v=>report(.54*v,v<.49?'Loading the landscape':'Preparing the road'))\n    await Promise.all([game.prepare(this.prefs.quality,()=>{game.force=true;this.invalidate()}),this.trial.prepare(this.prefs.best,staging)])",
+            "    const game=this.game=new Renderer(canvas,v=>report(.54*v,v<.49?'Loading the landscape':'Preparing the road'))\n    this.activeQuality=this.prefs.quality===0?detectQuality(game.r?.getContext?.()):this.prefs.quality\n    await Promise.all([game.prepare(this.activeQuality,()=>{game.force=true;this.invalidate()}),this.trial.prepare(this.prefs.best,staging)])",
+            'apply detected profile before renderer preparation'
+          )
+          main = replaceOnce(
+            main,
+            "  quality(){\n    const g=this.game,q=this.prefs.quality",
+            "  quality(){\n    const g=this.game,q=this.activeQuality",
+            'use resolved graphics tier'
+          )
+          main = replaceOnce(
+            main,
+            "    this.trial.show(s,p.rival)\n    this.audio.apply()",
+            "    this.trial.show(s,p.rival)\n    const selected=p.quality===0?detectQuality(g.r?.getContext?.()):p.quality\n    if(selected!==this.activeQuality){this.activeQuality=selected;this.plan=null}\n    this.audio.apply()",
+            'refresh auto-detection when preferences are applied'
+          )
+          await writeFile('src/main.js', main)
+          console.log('Applied Auto Detect / Low / Medium / High graphics profiles.')
+          NODE
+
       - name: Build portable offline STRADA game
         working-directory: strada-source
         run: |
