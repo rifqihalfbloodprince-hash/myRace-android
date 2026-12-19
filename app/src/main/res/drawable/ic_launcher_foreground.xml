@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Fast road motif -->
+    <path
+        android:fillColor="#00000000"
+        android:strokeColor="#8B65FF"
+        android:strokeWidth="5"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:pathData="M20,91 L43,18 M88,91 L65,18" />
+    <path
+        android:fillColor="#00000000"
+        android:strokeColor="#35E5F4"
+        android:strokeWidth="3"
+        android:strokeLineCap="round"
+        android:pathData="M54,24 L54,38 M54,49 L54,59 M54,70 L54,79" />
+    <!-- Compact racing car silhouette -->
+    <path
+        android:fillColor="#35E5F4"
+        android:pathData="M25,68 L30,56 Q32,51 38,49 L43,39 Q45,35 50,35 L62,35 Q67,35 69,40 L75,51 Q81,54 83,60 L86,68 L81,74 L27,74 Z" />
+    <path
+        android:fillColor="#10253D"
+        android:pathData="M40,50 L45,41 Q46,39 49,39 L62,39 Q64,39 65,42 L70,50 Z" />
+    <path
+        android:fillColor="#8B65FF"
+        android:pathData="M31,59 L77,59 L81,67 L28,67 Z" />
+    <path
+        android:fillColor="#071426"
+        android:pathData="M35,70 A7,7 0 1,0 49,70 A7,7 0 1,0 35,70 M64,70 A7,7 0 1,0 78,70 A7,7 0 1,0 64,70" />
+    <path
+        android:fillColor="#FF4C9A"
+        android:pathData="M43,55 L65,55 L61,59 L47,59 Z" />
+</vector>
